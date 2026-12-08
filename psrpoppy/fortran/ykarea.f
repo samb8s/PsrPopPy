@@ -55,14 +55,20 @@ c     radial distribution. a=1.64,b=4.01,r1=0.55
 c
       implicit none
       real amax,area,ykarea,a,b,r1,psrran
+      real last_a,last_b,last_r1
       integer seed
       logical first
       data first/.true./
+      data last_a,last_b,last_r1 /0.0,0.0,0.0/
       save
 
 
-      if (first) then
+      if (first .or. a.ne.last_a .or. b.ne.last_b .or.
+     &    r1.ne.last_r1) then
          amax=ykarea(500.0,0.0,a,b,r1)
+         last_a=a
+         last_b=b
+         last_r1=r1
 c         write(*,*) "first!!!"
          first=.false.
       endif
