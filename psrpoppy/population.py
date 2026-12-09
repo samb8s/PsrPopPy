@@ -29,15 +29,15 @@ class Population:
                  velmean=None,
                  velsigma=None,
                  zscale=None,
-                 rsigma=None,
-                 lfl06r_B=None,
-                 lfl06r_C=None,
                  electronModel=None,
                  gpsFrac=None,
                  gpsA=None,
                  brokenFrac=None,
                  brokenSI=None,
-                 ref_freq=1400.0):
+                 ref_freq=1400.0,
+                 rsigma=None,
+                 lfl06r_B=None,
+                 lfl06r_C=None,):
 
         """Initialise the population object."""
 
