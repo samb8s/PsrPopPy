@@ -36,15 +36,15 @@ c
 c      ykr= 5.0
       end function
 c==============================================================================
-      real function llfr(seed)
+      real function llfr(seed,a,b)
 c==============================================================================
 c
 c     uses ykarea to draw a random deviate from Yusifov & Kukuk's 
-c     radial distribution. a=1.64,b=4.01,r1=0.0
+c     radial distribution. r1=0.0
 c
       integer seed
       real ykr0
-      llfr=ykr0(seed,3.51,7.89,0.0)
+      llfr=ykr0(seed,a,b,0.0)
       end
 c==============================================================================
       real function ykr0(seed,a,b,r1)

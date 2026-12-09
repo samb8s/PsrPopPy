@@ -333,9 +333,11 @@ def diskdist():
     return (x, y, 0.0)
 
 
-def lfl06():
+def lfl06(b=3.51, c=7.89):
     """lfl06 model, using Y&K"""
-    return yklib.llfr_(C.byref(seed()))
+    return yklib.llfr_(C.byref(seed()),
+                       C.byref(C.c_float(b)),
+                       C.byref(C.c_float(c)))
 
 
 def ykr():

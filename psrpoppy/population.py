@@ -34,7 +34,10 @@ class Population:
                  gpsA=None,
                  brokenFrac=None,
                  brokenSI=None,
-                 ref_freq=1400.0):
+                 ref_freq=1400.0,
+                 rsigma=None,
+                 lfl06r_B=None,
+                 lfl06r_C=None,):
 
         """Initialise the population object."""
 
@@ -69,6 +72,10 @@ class Population:
         
         self.zscale = zscale
 
+        self.rsigma = rsigma
+        self.lfl06r_B = lfl06r_B
+        self.lfl06r_C = lfl06r_C
+        
         self.ref_freq = ref_freq
 
         # GPS and double SI values

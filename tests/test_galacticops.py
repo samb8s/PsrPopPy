@@ -1,11 +1,16 @@
 import sys
 import os
-
+import ctypes as C
 import math
 import unittest
 import numpy as np
 from mock import patch
+from scipy import stats
 import psrpoppy.galacticops as go
+
+psrran = go.yklib.psrran_
+psrran.argtypes = [C.POINTER(C.c_int)]
+psrran.restype = C.c_float
 
 class test_double_sided_exp(unittest.TestCase):
 
@@ -78,4 +83,51 @@ class test_scatter_bhat(unittest.TestCase):
                    side_effect=lambda mu, sigma: mu):
             np.testing.assert_allclose(go.scatter_bhat(100., freq_mhz=1000.),
                                        10 ** -1.872)                
+
+class test_lfl06(unittest.TestCase):
+
+    def setUp(self):
+        # psrran needs a negative seed
+        self.seed = -42
+        self.Rsun = 8.5
+        self.u = psrran(C.byref(C.c_int(self.seed)))
+        
+    def test_lfl06_gamma_density_at_quantile(self):
+        """
+        For historical parameters B=3.51, C=7.89
+        PDF of gamma density profile is gamma dist with
+        alpha = B + 2 and scale = 1 / beta = Rsun / C
+        """
+        B = 3.51
+        C = 7.89
+        with patch.object(go, 'seed', return_value=go.C.c_int(self.seed)):
+            r0 = go.lfl06(b=B, c=C)
+        expected_r0 = stats.gamma.ppf(self.u, a=B + 2, scale=self.Rsun / C)
+        self.assertAlmostEqual(r0, expected_r0, delta=0.01)
+
+    def test_lfl06_HolstHooper25_gamma_ppf(self):
+        """
+        For Holst & Hooper (2025) re-fit with parameters B=3.51, C=7.89
+        PDF of gamma density profile is gamma dist with
+        alpha = B + 2 and scale = 1 / beta = Rsun / C
+        """
+        B = 3.51
+        C = 7.89
+        with patch.object(go, 'seed', return_value=go.C.c_int(self.seed)):
+            r0 = go.lfl06(b=B, c=C)
+        expected_r0 = stats.gamma.ppf(self.u, a=B + 2, scale=self.Rsun / C)
+        self.assertAlmostEqual(r0, expected_r0, delta=0.01)
+
+    def test_lfl06_HolstHooper25_gamma_ppf(self):
+        """
+        For Holst & Hooper (2025) re-fit with parameters B=3.51, C=7.89
+        PDF of gamma density profile is gamma dist with
+        alpha = B + 2 and scale = 1 / beta = Rsun / C
+        """
+        B = 3.7
+        C = 7.73
+        with patch.object(go, 'seed', return_value=go.C.c_int(self.seed)):
+            r0 = go.lfl06(b=B, c=C)
+        expected_r0 = stats.gamma.ppf(self.u, a=B + 2, scale=self.Rsun / C)
+        self.assertAlmostEqual(r0, expected_r0, delta=0.01)
 

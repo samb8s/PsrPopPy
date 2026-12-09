@@ -45,7 +45,7 @@ def generate(ngen,
              pDistType='lnorm',
              pdotDistType='logt',
              radialDistType='lfl06',
-             radialDistPars=7.5,
+             radialDistPars=(3.51, 7.89),
              electronModel='ne2001',
              pDistPars=[2.7, -0.34],
              pdotDistPars=[2.67, -33.65, 1.48],
@@ -154,8 +154,24 @@ def generate(ngen,
     pop.electronModel = electronModel
     pop.lumDistType = lumDistType
     pop.velDistType = velDistType
-    
-    pop.rsigma = radialDistPars
+
+    if pop.radialDistType == 'gauss':
+        if not isinstance(radialDistPars, (int, float)):
+            raise PopulateException("radialDistType 'gauss' requires a "
+                                    "scalar (sigma) radialDistPars.")
+        pop.rsigma = radialDistPars
+
+    if pop.radialDistType == 'lfl06':
+        try:
+            pop.lfl06r_B, pop.lfl06r_C = radialDistPars
+        except (ValueError, TypeError):
+            raise PopulateException("radialDistType 'lfl06' requires exactly "
+                                    "2 parameters.")
+
+    # these distributions dont use radialDistPars
+    if pop.radialDistType in ['yk04', 'isotropic', 'slab', 'disk']:
+        radialDistPars = None
+        
     if pop.pDistType in ['lnorm', 'norm', 'lnorm-e']:
         pop.pmean, pop.psigma = pDistPars
     if pop.pdotDistType == 'lnorm-e':
@@ -361,7 +377,7 @@ def generate(ngen,
 
         else:  # we want to use exponential z and a radial dist
             if pop.radialDistType == 'lfl06':
-                p.r0 = go.lfl06()
+                p.r0 = go.lfl06(pop.lfl06r_B, pop.lfl06r_C)
             elif pop.radialDistType == 'yk04':
                 p.r0 = go.ykr()
             elif pop.radialDistType == 'gauss':
@@ -658,11 +674,11 @@ if __name__ == '__main__':
                         help='type of distrbution to use for Galactic radius',
                         choices=['lfl06', 'yk04', 'isotropic', 'slab',
                                  'disk', 'gauss'])
-
-    parser.add_argument('-r', required=False,
-                        default=7.5, type=float,
-                        help='radial distribution parameter \
-                                (required for "-rdist gauss")')
+    
+    parser.add_argument('-r', required=False, nargs='+', type=float,
+                        default=(3.51, 7.89),
+                        help='radial distribution parameters: B C for lfl06 '
+                        '(default: 3.51 7.89), or sigma in kpc for gauss')    
 
     # electron/dm model
     parser.add_argument('-dm', type=str, nargs=1, required=False,
@@ -693,6 +709,15 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
 
+    if args.rdist[0] == 'lfl06':
+        if len(args.r) != 2:
+            parser.error("'-rdist lfl06' expects two values for -r: B C")
+
+    elif args.rdist[0] == 'gauss':
+        if len(args.r) != 1:
+            parser.error("'-rdist gauss' requires one value for -r: sigma in kpc")
+        args.r = args.r[0]
+    
     # write command line to populate.cmd file
     with open('populate.cmd', 'a') as f:
         f.write(' '.join(sys.argv))
