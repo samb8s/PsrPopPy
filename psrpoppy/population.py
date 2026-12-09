@@ -29,6 +29,9 @@ class Population:
                  velmean=None,
                  velsigma=None,
                  zscale=None,
+                 rsigma=None,
+                 lfl06r_B=None,
+                 lfl06r_C=None,
                  electronModel=None,
                  gpsFrac=None,
                  gpsA=None,
@@ -69,6 +72,10 @@ class Population:
         
         self.zscale = zscale
 
+        self.rsigma = rsigma
+        self.lfl06r_B = lfl06r_B
+        self.lfl06r_C = lfl06r_C
+        
         self.ref_freq = ref_freq
 
         # GPS and double SI values
