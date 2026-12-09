@@ -313,8 +313,44 @@ class test_populate_generate_distributions(unittest.TestCase):
         self.assertLess(abs(np.std(delta_l, ddof=1) - expected_std),
                         5.0 * std_se)
 
-        
+class test_radialDistType_lfl06(unittest.TestCase):
 
+    def setUp(self):
+        self.dvk_alpha = 1e-6
+    
+    @ptzd.parameterized.expand([(3.51, 7.89), #Lorimer et al. (2006)
+                                (3.7, 7.73)],)#Holst & Hooper (2025)
+    def test_r0_samples_match_gamma_dist_kstest(self, B, C):
+        npsrs = 5000
+        Rsun = 8.5
+        rdist = stats.gamma(a=B + 2, scale=Rsun / C)
+        pop = populate.generate(npsrs,
+                                radialDistType='lfl06',
+                                radialDistPars=[B, C],
+                                nostdout=True)
+        r0s = np.array([p.r0 for p in pop.population])
+        ks_limit = np.sqrt(np.log(2.0 / self.dvk_alpha) / (2.0 * len(r0s)))
+        ks_result = stats.kstest(r0s, rdist.cdf)
+        self.assertLess(ks_result.statistic, ks_limit)
+
+    def test_population_rsigma_None(self):
+        pop = populate.generate(1,
+                                radialDistType='lfl06',
+                                radialDistPars=(3.51, 7.89),
+                                nostdout=True)
+        self.assertEqual(pop.rsigma, None)
+
+    @ptzd.parameterized.expand(
+        [([3.51, ]), 
+         ([3.7, 7.73, 1.]),
+         (7.5,)],
+    )
+    def assert_wrong_number_radialDistPars_raises_PopulateException(self,
+                                                                    rdistpars):
+        with self.assertRaises(populate.PopulateException):
+            populate.generate(1, radialDistType='lfl06',
+                              radialDistPars=rdistpars)
+        
 class test_pdotDistType_logt(unittest.TestCase):
 
     def setUp(self):
