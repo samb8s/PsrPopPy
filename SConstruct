@@ -75,7 +75,9 @@ insbins = env.InstallAs(target=[os.path.join(installprefix, 'bin', ex) for ex in
 
 env.AddPostAction(insbins, Chmod('$TARGET', 0o755))
 
-otherfiles = Glob('psrpoppy/fortran/lookuptables/*') + Glob('psrpoppy/models/*') + Glob('psrpoppy/surveys/*')
+ppdot_data = Glob('psrpoppy/correlated_invWeibull-P_lognormal-Pdot_multivarnorm_approx.npz')
+
+otherfiles = Glob('psrpoppy/fortran/lookuptables/*') + Glob('psrpoppy/models/*') + Glob('psrpoppy/surveys/*') + ppdot_data
 
 platlib = env.Whl('platlib', py_source + libs + otherfiles, root='')
 whl = env.WhlFile(source=platlib)
@@ -83,7 +85,7 @@ whl = env.WhlFile(source=platlib)
 # Add automatic source files, plus any other needed files.
 sdist_source=list(set(FindSourceFiles() +
                   ['PKG-INFO', 'setup.py'] +
-                  Glob('psrpoppy/fortran/*.f') + Glob('psrpoppy/fortran/*.inc') + Glob('psrpoppy/fortran/lookuptables/*') + Glob('psrpoppy/models/*') + Glob('psrpoppy/surveys/*')))
+                  Glob('psrpoppy/fortran/*.f') + Glob('psrpoppy/fortran/*.inc') + Glob('psrpoppy/fortran/lookuptables/*') + Glob('psrpoppy/models/*') + Glob('psrpoppy/surveys/*') + ppdot_data))
 
 sdist_source += py_source
 
