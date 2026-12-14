@@ -135,14 +135,14 @@ class Population:
 
         with open(outf, 'w') as f:
             titlestr = "Period_ms DM Width_ms GL GB S1400"
-            titlestr = " ".join([titlestr, "L1400 SPINDEX SNR DTRUE X Y Z\n"])
+            titlestr = " ".join([titlestr, "L1400 SPINDEX SNR DTRUE X Y Z"])
+            titlestr = " ".join([titlestr, "Pdot t_scatter_1400 PM\n"])
             f.write(titlestr)
             for psr in self.population:
 
                 s = "{0}".format(psr.period)
                 s = "\t".join([s, "{0}".format(psr.dm)])
-                w_ms = psr.width_degree * psr.period / 360.0
-                s = "\t".join([s, "{0}".format(w_ms)])
+                s = "\t".join([s, "{0}".format(psr.width_ms)])
                 s = "\t".join([s, "{0}".format(psr.gl)])
                 s = "\t".join([s, "{0}".format(psr.gb)])
                 s = "\t".join([s, "{0}".format(psr.s_1400())])
@@ -153,6 +153,9 @@ class Population:
                 s = "\t".join([s, "{0}".format(psr.galCoords[0])])
                 s = "\t".join([s, "{0}".format(psr.galCoords[1])])
                 s = "\t".join([s, "{0}".format(psr.galCoords[2])])
+                s = "\t".join([s, "{0}".format(psr.pdot)])                
+                s = "\t".join([s, "{0}".format(psr.t_scatter)])
+                s = "\t".join([s, "{0}".format(psr.pm)])
                 s = "".join([s, "\n"])
 
                 f.write(s)
